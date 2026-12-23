@@ -17,7 +17,7 @@ SO_TIEN_TRINH_PDF = int(os.environ.get("SO_TIEN_TRINH_PDF", "2"))
 HAN_CHUYEN_PDF = 60                 # giây
 
 HOST = os.environ.get("HOST", "0.0.0.0")
-PORT = int(os.environ.get("PORT", "8080"))
+PORT = int(os.environ.get("PORT", "8989"))
 
 # Địa chỉ IP được vào trang admin. Mặc định: chỉ ngay trên máy chủ.
 ADMIN_IP = {ip.strip() for ip in os.environ.get("ADMIN_IP", "127.0.0.1,::1").split(",")}
