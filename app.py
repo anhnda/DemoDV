@@ -53,7 +53,7 @@ CSRFProtect(app)
 def khong_luu_dem(resp):
     resp.headers["Cache-Control"] = "no-store"
     resp.headers["X-Content-Type-Options"] = "nosniff"
-    resp.headers["Referrer-Policy"] = "no-referrer"
+    resp.headers["Referrer-Policy"] = "same-origin"
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"
     return resp
 
@@ -122,7 +122,8 @@ _dang_nhap_sai = {}   # ip -> (số lần, thời điểm cuối)
 
 @app.before_request
 def chan_admin_tu_ngoai():
-    if request.path.startswith("/admin") and request.remote_addr not in cau_hinh.ADMIN_IP:
+    if (cau_hinh.ADMIN_IP and request.path.startswith("/admin")
+            and request.remote_addr not in cau_hinh.ADMIN_IP):
         abort(403)
 
 
@@ -371,6 +372,7 @@ def chay_may_chu():
     print(f"Đang chạy tại http://{cau_hinh.HOST}:{cau_hinh.PORT}")
     mb = 1024 * 1024
     serve(app, host=cau_hinh.HOST, port=cau_hinh.PORT, threads=8,
+          clear_untrusted_proxy_headers=not cau_hinh.TRUST_PROXY,
           max_request_body_size=6 * mb,
           inbuf_overflow=8 * mb,    # ngưỡng cao: request không tràn ra đĩa
           outbuf_overflow=32 * mb)  # ngưỡng cao: PDF trả về không tràn ra đĩa

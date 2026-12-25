@@ -19,7 +19,15 @@ KHUNG = """<!doctype html>
  #goiy li{padding:12px 16px;cursor:pointer} #goiy li.chon,#goiy li:hover{background:#e3edf7}
  iframe{width:100%;height:75vh;border:1px solid #9bb3ca;background:#fff}
 </style></head><body>
-<header><a href="/">TRUNG TÂM PHỤC VỤ HÀNH CHÍNH CÔNG PHƯỜNG TRẦN LÃM</a></header>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<a href="/">TRUNG TÂM PHỤC VỤ HÀNH CHÍNH CÔNG PHƯỜNG TRẦN LÃM</a>
+{% if session.get("admin") %}
+<span style="display:flex;gap:12px;align-items:center;white-space:nowrap">
+ <a href="{{ url_for('quan_tri') }}">Quản trị</a>
+ <form method="post" action="{{ url_for('dang_xuat') }}" style="margin:0">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="phu">Đăng xuất</button></form></span>
+{% else %}<a href="{{ url_for('dang_nhap') }}" style="white-space:nowrap">Đăng nhập</a>{% endif %}
+</header>
 <main>
 {% for m in get_flashed_messages() %}<div class="bao">{{ m }}</div>{% endfor %}
 {% block noi_dung %}{% endblock %}
@@ -159,7 +167,6 @@ THONG_TIN = """
 """
 
 QUAN_TRI = """{% extends "khung.html" %}{% block noi_dung %}
-<form method="post" action="{{ url_for('dang_xuat') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="phu">Đăng xuất</button></form>
 <div class="the"><h2>Danh sách biểu mẫu</h2><table>
 <tr><th>Tên</th><th>Lĩnh vực</th><th>Trạng thái</th><th>Lượt tạo PDF</th></tr>
 {% for b in ds %}<tr><td><a href="{{ url_for('sua', bid=b.id) }}">{{ b.ten }}</a></td><td>{{ b.linh_vuc }}</td>

@@ -19,8 +19,9 @@ HAN_CHUYEN_PDF = 60                 # giây
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8989"))
 
-# Địa chỉ IP được vào trang admin. Mặc định: chỉ ngay trên máy chủ.
-ADMIN_IP = {ip.strip() for ip in os.environ.get("ADMIN_IP", "127.0.0.1,::1").split(",")}
+# Mặc định admin đăng nhập từ đâu cũng được (bảo vệ bằng mật khẩu).
+# Muốn giới hạn thì đặt ADMIN_IP, ví dụ: ADMIN_IP=192.168.1.50,127.0.0.1
+ADMIN_IP = {ip.strip() for ip in os.environ.get("ADMIN_IP", "").split(",") if ip.strip()}
 # Đặt TRUST_PROXY=1 khi có reverse proxy (Caddy, IIS) đứng trước để làm HTTPS.
 TRUST_PROXY = os.environ.get("TRUST_PROXY") == "1"
 
