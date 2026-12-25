@@ -5,15 +5,15 @@ After=network.target
 [Service]
 User=bieumau
 Group=bieumau
-WorkingDirectory=/opt/bieu-mau
-ExecStart=/opt/bieu-mau/.venv/bin/python app.py
+WorkingDirectory=/opt/DemoDV
+ExecStart=/opt/DemoDV/.venv/bin/python app.py
 Restart=always
 
 # File tạm nằm trong /run (RAM), tự mất khi dịch vụ dừng
-RuntimeDirectory=bieu-mau
+RuntimeDirectory=DemoDV
 RuntimeDirectoryMode=0700
-Environment=THU_MUC_TAM=/run/bieu-mau/tam
-Environment=HOME=/run/bieu-mau
+Environment=THU_MUC_TAM=/run/DemoDV/tam
+Environment=HOME=/run/DemoDV
 # Không đẩy dữ liệu ra swap, không ghi core dump
 MemorySwapMax=0
 LimitCORE=0
@@ -23,7 +23,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/opt/bieu-mau/instance
+ReadWritePaths=/opt/DemoDV/instance
 
 [Install]
 WantedBy=multi-user.target

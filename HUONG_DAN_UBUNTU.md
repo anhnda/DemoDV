@@ -15,9 +15,9 @@ Chạy tại thư mục đang chứa `bieu-mau.zip`:
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin bieumau
 sudo unzip bieu-mau.zip -d /opt
-sudo python3 -m venv /opt/bieu-mau/.venv
-sudo /opt/bieu-mau/.venv/bin/pip install -r /opt/bieu-mau/requirements.txt
-sudo install -d -o bieumau -g bieumau -m 700 /opt/bieu-mau/instance
+sudo python3 -m venv /opt/DemoDV/.venv
+sudo /opt/DemoDV/.venv/bin/pip install -r /opt/DemoDV/requirements.txt
+sudo install -d -o bieumau -g bieumau -m 700 /opt/DemoDV/instance
 ```
 
 ## 3. Tạo admin và nạp mẫu
