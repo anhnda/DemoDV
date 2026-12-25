@@ -1,14 +1,13 @@
-# Cài đặt trên Windows
+# Hướng dẫn cài đặt trên Windows và sử dụng
 
-Mã nguồn này **chưa được chạy thử**. Làm theo thứ tự dưới đây và kiểm tra từng bước.
+Cài trên Ubuntu: xem `HUONG_DAN_UBUNTU.md`. Phần Windows **chưa được chạy thử**.
 
-## 1. Cần có
-- Python 3.10 trở lên
-- LibreOffice (cài mặc định vào `C:\Program Files\LibreOffice`; nơi khác thì đặt biến `SOFFICE_PATH`)
+## A. Cài đặt trên Windows
 
-## 2. Cài và chạy
-Chép mọi file vào cùng một thư mục, ví dụ `C:\bieu-mau`, rồi mở PowerShell tại đó:
+Cần Python 3.10 trở lên và LibreOffice (mặc định ở `C:\Program Files\LibreOffice`,
+nơi khác thì đặt biến `SOFFICE_PATH`).
 
+Trong PowerShell, tại thư mục chứa mã nguồn:
 ```powershell
 py -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
@@ -16,44 +15,48 @@ py -m venv .venv
 .venv\Scripts\python app.py nap-mau "D:\mau\Giấy_ủy_quyền_hải_1.docx" "D:\mau\Bản_cam_đoan_hải_1.docx"
 .venv\Scripts\python app.py
 ```
+Mở `http://<IP-máy-chủ>:8989`.
 
-- Người dân: `http://<IP-máy-chủ>:8080`
-- Admin (mặc định chỉ mở được ngay trên máy chủ): `http://127.0.0.1:8080/admin`
+Tự chạy khi bật máy: Task Scheduler → At startup → `.venv\Scripts\python.exe app.py`,
+mục "Start in" là thư mục mã nguồn. Bật BitLocker hoặc Device Encryption trên máy chủ.
 
-## 3. Kiểm tra sau khi chạy
-1. Gõ `uy quyen` ở ô tìm kiếm, thấy gợi ý "Giấy ủy quyền".
-2. Điền đầy đủ, xem trước, so bản PDF với file Word gốc (lề, font, bảng chữ ký, số trang).
-3. Để trống hết, xem trước: các chỗ trống phải ra dòng chấm.
-4. Nhập nội dung thật dài: xem có nhảy trang xấu không.
-5. Sau khi tạo PDF, thư mục `instance\tam` chỉ còn các thư mục `lo-profile-*`, không còn `yc-*`.
+## B. Sử dụng cho người dân
 
-## 4. Tạo template mới
-Trong Word, thay dòng chấm bằng `{{ ten_truong }}` (chữ không dấu, số, gạch dưới).
-- `uq_...`, `nuq_...`: tự xếp vào nhóm bên ủy quyền / bên được ủy quyền
-- `ngay_...`: ô chọn ngày; `ngay_lap`: in dạng "23 tháng 12 năm 2026"
-- `...cccd...`: kiểm tra đủ 12 số; `noi_dung...`: ô nhiều dòng
+1. Gõ tên giấy tờ vào ô tìm kiếm (không cần dấu) hoặc bấm vào thẻ biểu mẫu.
+2. Điền thông tin. Ô để trống sẽ in thành dòng chấm.
+3. Bấm **Xem trước**, kiểm tra rồi bấm **In biểu mẫu**.
+4. Bấm **Xong, xóa dữ liệu**.
 
-## 5. Máy tra cứu
-Chạy Edge toàn màn hình, in thẳng ra máy in mặc định:
+Giấy cần chứng thực chữ ký: chưa ký sau khi in, ký trước mặt cán bộ tại quầy.
+Nếu không thao tác, màn hình nhắc ở giây 90 và tự xóa ở giây 120.
+
+## C. Sử dụng cho quản trị viên
+
+Bấm **Đăng nhập** ở góc phải.
+
+**Thêm biểu mẫu**
+1. Mục **Thêm loại giấy**: tên, lĩnh vực, từ khóa, hồ sơ cần mang, file `.docx`.
+2. Chỉnh nhãn, kiểu, nhóm, thứ tự các trường rồi bấm **Lưu trường**.
+3. Bấm **Xem thử PDF**.
+4. Bấm **Công bố**.
+
+**Quản lý**: ẩn hoặc công bố, sửa thông tin, tải bản template mới (biểu mẫu tự ẩn),
+dùng lại bản cũ, xóa. Đổi mật khẩu ở cuối trang danh sách.
+Phiên đăng nhập hết sau 15 phút không thao tác; sai mật khẩu 5 lần bị khóa 5 phút.
+
+## D. Soạn template Word
+
+Thay dòng chấm bằng `{{ ten_truong }}` (chữ không dấu, số, gạch dưới). Không dùng `{% %}`.
+File tối đa 5 MB, không macro.
+
+- Bắt đầu bằng `ngay`: ô chọn ngày; `ngay_lap`: in dạng "23 tháng 12 năm 2026"
+- Có `cccd`: kiểm tra đủ 12 số
+- Bắt đầu bằng `noi_dung`: ô nhiều dòng
+- Tiền tố `uq_`, `nuq_`: nhóm bên ủy quyền, bên được ủy quyền
+
+## E. Máy tra cứu tại trụ sở
 
 ```
-msedge.exe --kiosk http://<IP-máy-chủ>:8080 --edge-kiosk-type=fullscreen --kiosk-printing
+msedge.exe --kiosk http://<địa-chỉ-hệ-thống> --edge-kiosk-type=fullscreen --kiosk-printing
 ```
-
-Cần thử trên máy thật: nút In có in thẳng từ khung xem trước PDF hay không.
-Trong Windows, bỏ tùy chọn giữ lại tài liệu đã in (Printer properties → Advanced).
-
-## 6. Trước khi dùng thật
-- **HTTPS:** Waitress chỉ chạy HTTP, dữ liệu đi trong mạng nội bộ chưa được mã hóa.
-  Đặt Caddy hoặc IIS phía trước, rồi đặt `HOST=127.0.0.1` và `TRUST_PROXY=1`.
-  Proxy phải ghi đè header `X-Forwarded-For` (Caddy làm sẵn), nếu không trang admin bị mở sai.
-  Không bật ghi log nội dung request ở proxy.
-- **Ổ đĩa:** bật BitLocker (hoặc Device Encryption) vì file đã xóa vẫn có thể khôi phục được.
-- **Tự khởi động:** Task Scheduler → At startup → chạy `.venv\Scripts\python.exe app.py`,
-  mục "Start in" là thư mục cài đặt. Dùng một tài khoản Windows riêng, không có quyền quản trị.
-- **Tường lửa:** chỉ mở cổng cho mạng nội bộ.
-- **Sao lưu:** thư mục `instance` (không chứa dữ liệu người dân).
-
-## Khác với bản kế hoạch
-Để gọn cho bản đầu: dùng `sqlite3` có sẵn thay SQLAlchemy; đăng nhập bằng session thay
-Flask-Login/Limiter; lĩnh vực và checklist là thuộc tính của biểu mẫu, chưa tách bảng thủ tục riêng.
+Cần thử trên máy và máy in thật. Tắt tùy chọn giữ lại tài liệu đã in trong Windows và trên máy in.

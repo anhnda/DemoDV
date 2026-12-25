@@ -1,62 +1,101 @@
-# Cài đặt trên Ubuntu Server (22.04 trở lên)
+# Hướng dẫn cài đặt và vận hành trên Ubuntu Server
 
-Mã nguồn **chưa được chạy thử**.
+Áp dụng cho Ubuntu 22.04 trở lên. Ứng dụng đặt tại `/opt/DemoDV`, cổng `8989`.
 
-## 1. Gói hệ thống
+## 1. Cài gói hệ thống
 ```bash
 sudo apt update
-sudo apt install -y python3-venv libreoffice-writer-nogui unzip
-sudo apt install -y ttf-mscorefonts-installer   # Times New Roman; cần đồng ý giấy phép và có Internet
-fc-match "Times New Roman"                      # phải ra Times_New_Roman.ttf
+sudo apt install -y git python3-venv libreoffice-writer-nogui
+sudo apt install -y ttf-mscorefonts-installer    # font Times New Roman
+fc-match "Times New Roman"                       # phải ra Times_New_Roman.ttf
 ```
 
-## 2. Cài ứng dụng
-Chạy tại thư mục đang chứa `bieu-mau.zip`:
+## 2. Chạy thử nhanh (không cần service, không cần user riêng)
+```bash
+git clone https://github.com/anhnda/DemoDV ~/DemoDV && cd ~/DemoDV
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py tao-admin admin
+.venv/bin/python app.py
+```
+Đủ để dùng thử. Các bước sau dành cho chạy lâu dài.
+
+## 3. Cài chạy lâu dài
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin bieumau
-sudo unzip bieu-mau.zip -d /opt
-sudo python3 -m venv /opt/DemoDV/.venv
-sudo /opt/DemoDV/.venv/bin/pip install -r /opt/DemoDV/requirements.txt
-sudo install -d -o bieumau -g bieumau -m 700 /opt/DemoDV/instance
+sudo git clone https://github.com/anhnda/DemoDV /opt/DemoDV
+cd /opt/DemoDV
+sudo python3 -m venv .venv
+sudo .venv/bin/pip install -r requirements.txt
+sudo install -d -o bieumau -g bieumau -m 700 instance
 ```
 
-## 3. Tạo admin và nạp mẫu
-Chép hai file Word gốc vào `/opt/bieu-mau/mau-goc/`, rồi:
+## 4. Tạo admin và nạp mẫu
+Mật khẩu ít nhất 10 ký tự; khi gõ màn hình không hiện gì.
 ```bash
-cd /opt/bieu-mau
 sudo -u bieumau .venv/bin/python app.py tao-admin admin
+sudo mkdir -p mau-goc
+sudo cp /đường-dẫn/*.docx mau-goc/        # hai file Word gốc
 sudo -u bieumau .venv/bin/python app.py nap-mau mau-goc/*.docx
 ```
 
-## 4. Chạy như dịch vụ
+## 5. Đăng ký dịch vụ
 ```bash
-sudo cp /opt/bieu-mau/bieu-mau.service /etc/systemd/system/
+sudo cp bieu-mau.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now bieu-mau
-systemctl status bieu-mau
-journalctl -u bieu-mau -f
+systemctl status bieu-mau        # bấm q để thoát
+curl -I http://127.0.0.1:8989    # mong đợi 200 OK
 ```
 
-## 5. Truy cập
-- Người dân: `http://<IP-máy-chủ>:8080`
-- Admin: server không có màn hình nên mở đường hầm SSH từ máy của bạn:
-  ```bash
-  ssh -L 8080:127.0.0.1:8080 <user>@<IP-máy-chủ>
-  ```
-  rồi mở `http://127.0.0.1:8080/admin`.
+## 6. Truy cập
+- Người dân: `http://<IP-máy-chủ>:8989` hoặc tên miền của bạn.
+- Quản trị: bấm **Đăng nhập** ở góc phải, dùng tài khoản đã tạo ở bước 4.
 
-## 6. Tường lửa (đổi dải mạng cho đúng)
+## 7. HTTPS qua reverse proxy
+`sudo systemctl edit bieu-mau`, thêm:
+```ini
+[Service]
+Environment=TRUST_PROXY=1
+# Chỉ thêm nếu proxy nằm cùng máy
+Environment=HOST=127.0.0.1
+```
+Rồi `sudo systemctl restart bieu-mau`.
+
+Với Nginx:
+```nginx
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+client_body_buffer_size 8m;
+proxy_max_temp_file_size 0;
+```
+
+## 8. Tường lửa (nếu dùng ufw)
 ```bash
-sudo ufw allow OpenSSH          # làm trước, tránh tự khóa mình
-sudo ufw allow from 192.168.1.0/24 to any port 8080 proto tcp
+sudo ufw allow OpenSSH                 # làm trước, tránh tự khóa mình
+sudo ufw allow 80,443/tcp              # khi có proxy HTTPS
+# Không có proxy, chỉ mở cho mạng nội bộ:
+# sudo ufw allow from 192.168.1.0/24 to any port 8989 proto tcp
 sudo ufw enable
 ```
 
-## 7. Trước khi dùng thật
-Đặt Caddy hoặc Nginx làm HTTPS phía trước, thêm vào file dịch vụ
-`Environment=HOST=127.0.0.1` và `Environment=TRUST_PROXY=1`.
-Proxy phải ghi đè `X-Forwarded-For`; với Nginx dùng
-`proxy_set_header X-Forwarded-For $remote_addr;`, đồng thời đặt `client_body_buffer_size 8m;`
-và `proxy_max_temp_file_size 0;` để dữ liệu không tràn ra đĩa.
+## 9. Cập nhật và sao lưu
+```bash
+cd /opt/DemoDV
+sudo git pull
+sudo .venv/bin/pip install -r requirements.txt
+sudo systemctl restart bieu-mau
+sudo tar czf ~/sao-luu-bieu-mau.tar.gz instance
+```
+Nếu file `bieu-mau.service` thay đổi thì chép lại và chạy `daemon-reload` (bước 5).
 
-Cấu hình máy tra cứu: xem mục 5 trong `HUONG_DAN.md`.
+## 10. Lỗi thường gặp
+| Hiện tượng | Cách xử lý |
+| --- | --- |
+| `attempt to write a readonly database` | `sudo chown -R bieumau: /opt/DemoDV/instance` |
+| `Mật khẩu quá ngắn hoặc không khớp` | Nhập ít nhất 10 ký tự, hai lần giống nhau |
+| `Unit bieu-mau.service not found` | Làm bước 5 |
+| Không tạo được PDF | `journalctl -u bieu-mau -n 50`; kiểm tra `which soffice` |
+| Bản PDF lệch trang | Kiểm tra font ở bước 1 |
+| Quên mật khẩu | Chạy lại lệnh `tao-admin` ở bước 4 |
